@@ -1,0 +1,75 @@
+{
+  "_format": "hh-sol-cache-2",
+  "files": {
+    "/Users/amoghdacharya/RVCE/Experiential Learning/sem2/application/v4/blockchain/contracts/MedicalRegistry.sol": {
+      "lastModificationDate": 1780166656726,
+      "contentHash": "41275a76d6f58929415bf223d7fd880d",
+      "sourceName": "contracts/MedicalRegistry.sol",
+      "solcConfig": {
+        "version": "0.8.19",
+        "settings": {
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.19"
+      ],
+      "artifacts": [
+        "MedicalRegistry"
+      ]
+    },
+    "/Users/amoghdacharya/RVCE/Experiential Learning/sem2/application/test/blockchain/contracts/MedicalRegistry.sol": {
+      "lastModificationDate": 1780463148268,
+      "contentHash": "41275a76d6f58929415bf223d7fd880d",
+      "sourceName": "contracts/MedicalRegistry.sol",
+      "solcConfig": {
+        "version": "0.8.19",
+        "settings": {
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.19"
+      ],
+      "artifacts": [
+        "MedicalRegistry"
+      ]
+    }
+  }
+}

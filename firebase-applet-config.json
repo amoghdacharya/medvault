@@ -1,0 +1,9 @@
+{
+  "apiKey": "AIzaSyB9XGHKDZd1zyOavBEDFMZMc1orFwne4XQ",
+  "authDomain": "smart-patient-record.firebaseapp.com",
+  "projectId": "smart-patient-record",
+  "storageBucket": "smart-patient-record.firebasestorage.app",
+  "messagingSenderId": "971100107407",
+  "appId": "1:971100107407:web:81d4301a7c7b08fd9676fa",
+  "firestoreDatabaseId": "(default)"
+}

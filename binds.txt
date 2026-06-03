@@ -1,0 +1,35 @@
+61: return method.bind(obj);
+410: }.bind(null, n));
+2583: var has = Function.call.bind(hasOwnProperty);
+2805: var validatedFactory = createElementWithValidation.bind(null, type);
+3205: var isInputPending = typeof navigator !== "undefined" && navigator.scheduling !== void 0 && navigator.scheduling.isInputPending !== void 0 ? navigator.scheduling.isInputPending.bind(navigator.scheduling) : null;
+8528: return listenerWrapper.bind(null, domEventName, eventSystemFlags, targetContainer);
+11985: var has2 = Function.call.bind(hasOwnProperty);
+14852: var dispatch = queue.dispatch = dispatchReducerAction.bind(null, currentlyRenderingFiber$1, queue);
+15039: mountEffect(subscribeToStore.bind(null, fiber, inst, subscribe), [subscribe]);
+15041: pushEffect(HasEffect | Passive$1, updateStoreInstance.bind(null, fiber, inst, nextSnapshot, getSnapshot), void 0, null);
+15064: updateEffect(subscribeToStore.bind(null, fiber, inst, subscribe), [subscribe]);
+15069: pushEffect(HasEffect | Passive$1, updateStoreInstance.bind(null, fiber, inst, nextSnapshot, getSnapshot), void 0, null);
+15146: var dispatch = queue.dispatch = dispatchSetState.bind(null, currentlyRenderingFiber$1, queue);
+15285: return mountEffectImpl(fiberFlags, Layout, imperativeHandleEffect.bind(null, create, ref), effectDeps);
+15294: return updateEffectImpl(Update, Layout, imperativeHandleEffect.bind(null, create, ref), effectDeps);
+15412: var start = startTransition.bind(null, setPending);
+17243: var ping = pingSuspendedRoot.bind(null, root2, wakeable, lanes);
+18479: var retry = retryDehydratedSuspenseBoundary.bind(null, current2);
+20773: var retry = resolveRetryWakeable.bind(null, finishedWork, wakeable);
+21748: scheduleLegacySyncCallback(performSyncWorkOnRoot.bind(null, root2));
+21750: scheduleSyncCallback(performSyncWorkOnRoot.bind(null, root2));
+21783: newCallbackNode = scheduleCallback$1(schedulerPriorityLevel, performConcurrentWorkOnRoot.bind(null, root2));
+21854: return performConcurrentWorkOnRoot.bind(null, root2);
+21913: root2.timeoutHandle = scheduleTimeout(commitRoot.bind(null, root2, workInProgressRootRecoverableErrors, workInProgressTransitions), msUntilTimeout);
+21931: root2.timeoutHandle = scheduleTimeout(commitRoot.bind(null, root2, workInProgressRootRecoverableErrors, workInProgressTransitions), _msUntilTimeout);
+25294: var unknownOwnerDebugStack = deprecatedAPIs.react_stack_bottom_frame.bind(
+26270: var has = Function.call.bind(hasOwnProperty);
+31997: const fc = this.backend[fcName].bind(this.backend);
+32064: const fc = this.backend.create.bind(this.backend);
+32164: inst[mem] = inst[mem].bind(inst);
+32255: this.options.interpolation.format = s.formatter.format.bind(s.formatter);
+32259: hasLoadedNamespace: this.hasLoadedNamespace.bind(this)
+32320: if (this.languages && this.options.compatibilityAPI !== "v1" && !this.isInitialized) return finish(null, this.t.bind(this));
+32616: hasLoadedNamespace: clone.hasLoadedNamespace.bind(clone)
+32632: hasLoadedNamespace: clone.hasLoadedNamespace.bind(clone)

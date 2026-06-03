@@ -1,0 +1,64 @@
+{
+  "entities": {
+    "user": {
+      "title": "User",
+      "description": "User profile with role-based access information.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["patient", "doctor", "lab"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role", "createdAt"]
+    },
+    "record": {
+      "title": "Medical Record",
+      "description": "Information about a patient's medical record and PDF link.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string" },
+        "uploadedBy": { "type": "string" },
+        "uploaderRole": { "type": "string", "enum": ["patient", "doctor", "lab"] },
+        "uploaderName": { "type": "string" },
+        "recordType": { "type": "string", "enum": ["report", "prescription"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "cid": { "type": "string" },
+        "fileURL": { "type": "string" },
+        "fileType": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "uploadedBy", "uploaderRole", "uploaderName", "recordType", "title", "description", "cid", "fileURL", "fileType", "createdAt"]
+    },
+    "notification": {
+      "title": "Notification",
+      "description": "Alert or message for a specific user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["lab", "prescription", "system"] },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "type", "isRead", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "user",
+      "description": "Collection of user profiles."
+    },
+    "/records/{recordId}": {
+      "schema": "record",
+      "description": "Collection of medical records."
+    },
+    "/notifications/{notificationId}": {
+      "schema": "notification",
+      "description": "Collection of user notifications."
+    }
+  }
+}

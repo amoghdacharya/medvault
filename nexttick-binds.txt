@@ -1,0 +1,6 @@
+node_modules/@web3auth/auth/dist/auth.umd.min.js:2: !function(e,t){"object"==typeof exports&&"object
+node_modules/@web3auth/auth-adapter/dist/authAdapter.umd.min.js:2: !function(e,t){"object"==typeof e
+node_modules/@web3auth/base-provider/dist/baseProvider.umd.min.js:2: !function(e,t){"object"==typeof
+node_modules/@web3auth/ethereum-provider/dist/ethereumProvider.umd.min.js:2: !function(e,t){"object"
+node_modules/@web3auth/modal/dist/modal.umd.min.js:2: !function(e,t){"object"==typeof exports&&"obje
+node_modules/@web3auth/no-modal/dist/noModal.umd.min.js:2: !function(e,t){"object"==typeof exports&&

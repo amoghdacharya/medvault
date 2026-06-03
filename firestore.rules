@@ -1,0 +1,166 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation helpers
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'name', 'role', 'createdAt', 'walletAddress', 'web3Connected', 'walletUpdatedAt'])
+        && data.uid == request.auth.uid
+        && data.email is string && data.email.size() <= 128
+        && data.name is string && data.name.size() <= 128
+        && data.role in ['patient', 'doctor', 'lab']
+        && data.createdAt is timestamp
+        && (!data.keys().hasAny(['walletAddress']) || data.walletAddress is string)
+        && (!data.keys().hasAny(['web3Connected']) || data.web3Connected is boolean)
+        && (!data.keys().hasAny(['walletUpdatedAt']) || data.walletUpdatedAt is timestamp);
+    }
+
+    // 1. Users Collection
+    match /users/{userId} {
+      allow list: if isSignedIn();
+      allow get: if isSignedIn();
+      
+      allow create: if isOwner(userId) && isValidUser(incoming()) && incoming().createdAt == request.time;
+      
+      allow update: if isOwner(userId) 
+        && isValidUser(incoming())
+        && incoming().role == existing().role
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'walletAddress', 'web3Connected', 'walletUpdatedAt']);
+    }
+
+    // 2. Records Collection
+    match /records/{recordId} {
+      function getUserRole(uid) {
+        return get(/databases/$(database)/documents/users/$(uid)).data.role;
+      }
+
+      function isValidRecord(data) {
+        return data.keys().hasAll(['patientId', 'uploadedBy', 'uploaderRole', 'uploaderName', 'recordType', 'title', 'description', 'cid', 'fileURL', 'fileType', 'createdAt'])
+          && data.keys().size() >= 11
+          && data.patientId is string
+          && data.uploadedBy == request.auth.uid
+          && data.uploaderRole in ['patient', 'lab', 'doctor']
+          && data.uploaderName is string
+          && data.recordType in ['prescription', 'report']
+          && data.title is string && data.title.size() <= 256
+          && data.description is string && data.description.size() <= 1000
+          && data.cid is string && data.cid.size() <= 128
+          && data.fileURL is string
+          && data.fileType == 'pdf'
+          && data.createdAt == request.time
+          && (!data.keys().hasAny(['encryptionAlgorithm']) || data.encryptionAlgorithm == 'AES-256-GCM')
+          && (!data.keys().hasAny(['encrypted']) || data.encrypted is boolean)
+          && (!data.keys().hasAny(['encryptedAESKey']) || data.encryptedAESKey is string)
+          && (!data.keys().hasAny(['iv']) || data.iv is string);
+      }
+
+      // Patients can read their own records
+      // Doctors/Labs can read records for any patient
+      allow read: if isSignedIn() && (
+        request.auth.uid == resource.data.patientId || 
+        getUserRole(request.auth.uid) in ['doctor', 'lab']
+      );
+
+      // Labs, Doctors can create records for any patient, patients can only create records for themselves
+      allow create: if isSignedIn() && isValidRecord(incoming()) && (
+        getUserRole(request.auth.uid) in ['lab', 'doctor'] ||
+        (getUserRole(request.auth.uid) == 'patient' && incoming().patientId == request.auth.uid)
+      );
+      
+      // Records are immutable for core fields, but allow integrity verification updates
+      allow update: if isSignedIn() 
+        && incoming().diff(existing()).affectedKeys().hasOnly(['integrityVerified', 'lastVerifiedAt'])
+        && incoming().integrityVerified is boolean
+        && incoming().lastVerifiedAt == request.time;
+        
+      allow delete: if false;
+    }
+
+    // 3. Notifications Collection
+    match /notifications/{notificationId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow create: if isSignedIn() 
+        && incoming().keys().hasAll(['userId', 'title', 'message', 'type', 'isRead', 'createdAt'])
+        && incoming().keys().size() == 6
+        && incoming().userId is string
+        && incoming().title is string && incoming().title.size() <= 128
+        && incoming().message is string && incoming().message.size() <= 512
+        && incoming().type in ['lab', 'prescription', 'system']
+        && incoming().isRead == false
+        && incoming().createdAt == request.time;
+        
+      allow update: if isSignedIn() 
+        && existing().userId == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['isRead'])
+        && incoming().isRead is boolean;
+        
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    // 4. Access Requests Collection
+    match /accessRequests/{requestId} {
+      allow list, get: if isSignedIn() && (
+        resource.data.doctorId == request.auth.uid ||
+        resource.data.patientId == request.auth.uid
+      );
+      
+      allow create: if isSignedIn()
+        && incoming().keys().hasAll(['doctorId', 'doctorName', 'doctorWallet', 'patientId', 'patientName', 'patientWallet', 'status', 'createdAt', 'updatedAt'])
+        && incoming().doctorId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+        
+      allow update: if isSignedIn()
+        && existing().patientId == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt', 'approvalMode', 'fallbackReason', 'revocationMode', 'txHash'])
+        && incoming().status in ['approved', 'rejected', 'revoked']
+        && incoming().updatedAt == request.time;
+        
+      allow delete: if false;
+    }
+    // 5. Audit Logs Collection
+    match /auditLogs/{logId} {
+      allow read: if isSignedIn() && (
+        (resource.data.actorId == request.auth.uid) || 
+        (resource.data.patientId == request.auth.uid)
+      );
+      
+      allow create: if isSignedIn()
+        && incoming().actorId == request.auth.uid
+        && incoming().timestamp == request.time;
+        
+      allow update, delete: if false;
+    }
+  }
+}
